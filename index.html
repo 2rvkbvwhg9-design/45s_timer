@@ -118,7 +118,6 @@ let resetTimeout = null;
 
 let isRunning = false;
 let isPaused = false;
-let isFinished = false;
 
 let lastSpokenNumber = null;
 let thirtySecondCalled = false;
@@ -130,7 +129,7 @@ let speechSession = 0;
 
 
 // ==================================
-// 音声機能の準備
+// 音声機能の準備（Ver.6と同じ）
 // ==================================
 
 function unlockSpeech() {
@@ -161,7 +160,7 @@ function getJapaneseVoice() {
 
 
 // ==================================
-// 読み上げキュー
+// 読み上げキュー（Ver.6と同じ）
 // ==================================
 
 function speak(text) {
@@ -228,7 +227,7 @@ function clearSpeechQueue() {
 
 
 // ==================================
-// 開始音
+// 電子音（Ver.6と同じ）
 // ==================================
 
 function prepareAudio() {
@@ -294,7 +293,7 @@ function updateDisplay(value) {
 }
 
 function updateButtons() {
-  startBtn.disabled = isRunning || isFinished;
+  startBtn.disabled = isRunning;
   pauseBtn.disabled = !isRunning;
 }
 
@@ -304,7 +303,7 @@ function updateButtons() {
 // ==================================
 
 function startTimer() {
-  if (isRunning || isFinished) return;
+  if (isRunning) return;
 
   if (isPaused) {
     resumeTimer();
@@ -317,21 +316,19 @@ function startTimer() {
 
   clearSpeechQueue();
 
-  // iPhoneの音声機能を準備
+  // Ver.6と同じ音声準備
   unlockSpeech();
 
-  // 開始音
+  // Ver.6と同じ開始音
   prepareAudio();
   playStartSound();
 
   isRunning = true;
   isPaused = false;
 
-  endTime = performance.now() + DURATION * 1000;
+  endTime = performance.now() + remaining * 1000;
 
   statusDisplay.textContent = "カウントダウン中";
-
-  updateDisplay(remaining);
   updateButtons();
 
   runTimer();
@@ -358,7 +355,7 @@ function runTimer() {
     updateDisplay(remaining);
   }
 
-  // 30秒経過時（残り15秒）にコール
+  // 30秒経過（残り15秒）で「30秒」
   if (!thirtySecondCalled && remaining <= 15) {
     thirtySecondCalled = true;
     speak("30秒");
@@ -403,7 +400,6 @@ function pauseTimer() {
   clearSpeechQueue();
 
   statusDisplay.textContent = "一時停止中";
-
   updateButtons();
 }
 
@@ -424,10 +420,8 @@ function resumeTimer() {
   endTime = performance.now() + remaining * 1000;
 
   statusDisplay.textContent = "カウントダウン中";
-
   updateButtons();
 
-  // 再開時に残り5秒以内なら現在の秒数から読み上げ
   if (remaining <= 5 && remaining >= 1) {
     lastSpokenNumber = remaining;
     speak(String(remaining));
@@ -439,7 +433,7 @@ function resumeTimer() {
 
 
 // ==================================
-// 終了
+// 終了（Ver.6と同じ）
 // ==================================
 
 function finishTimer() {
@@ -448,29 +442,23 @@ function finishTimer() {
 
   isRunning = false;
   isPaused = false;
-  isFinished = true;
 
-  // 読み上げキューの最後に終了コールを追加
+  clearSpeechQueue();
   speak("時間です");
 
   statusDisplay.textContent = "時間です！";
-
   updateButtons();
 
   resetTimeout = setTimeout(() => {
     remaining = DURATION;
-
     updateDisplay(DURATION);
 
-    isFinished = false;
     lastSpokenNumber = null;
     thirtySecondCalled = false;
 
-    statusDisplay.textContent =
-      "スタートを押してください";
-
+    statusDisplay.textContent = "スタートを押してください";
     updateButtons();
-  }, 3000);
+  }, 2500);
 }
 
 
@@ -491,16 +479,13 @@ function resetTimer() {
 
   isRunning = false;
   isPaused = false;
-  isFinished = false;
 
   lastSpokenNumber = null;
   thirtySecondCalled = false;
 
   updateDisplay(DURATION);
 
-  statusDisplay.textContent =
-    "スタートを押してください";
-
+  statusDisplay.textContent = "スタートを押してください";
   updateButtons();
 }
 
